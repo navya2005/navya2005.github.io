@@ -1,270 +1,396 @@
-'use client'
-import { motion } from 'motion/react'
-import { XIcon } from 'lucide-react'
-import { Spotlight } from '@/components/ui/spotlight'
-import { Magnetic } from '@/components/ui/magnetic'
-import {
-  MorphingDialog,
-  MorphingDialogTrigger,
-  MorphingDialogContent,
-  MorphingDialogClose,
-  MorphingDialogContainer,
-} from '@/components/ui/morphing-dialog'
-import Link from 'next/link'
-import { AnimatedBackground } from '@/components/ui/animated-background'
-import {
-  PROJECTS,
-  WORK_EXPERIENCE,
-  BLOG_POSTS,
-  EMAIL,
-  SOCIAL_LINKS,
-} from './data'
+"use client";
 
-const VARIANTS_CONTAINER = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-    },
+import { useState, useEffect } from "react";
+
+type Project = {
+  title: string;
+  images: string[];
+  description: string;
+  tags: string;
+  links?: {
+    label: string;
+    url: string;
+  }[];
+};
+
+const projects: Project[] = [
+  {
+    title: "Marine Energy",
+    images: [
+      "/projects/Marine1.png",
+      // "/projects/marine-energy-2.jpg",
+    ],
+    description:
+      "Developed an engineering system focused on marine energy generation. Worked on electrical component and PCB design.",
+    tags: "Electrical Engineering · Embedded Systems", //using altium lt spice
   },
-}
+  {
+    title: "EcoCAR Perception",
+    images: [
+      //"/projects/ecocar-perception-1.jpg",
+      // "/projects/ecocar-perception-2.jpg",
+    ],
+    description:
+      "Worked on perception systems for an autonomous vehicle.",
+    tags: "Computer Vision · Python · ROS · Autonomous Vehicles",
+  },
+  {
+    title: "Autonomous Gimbal",
+    images: [
+      "/projects/Gimbal.jpg",
+      // "/projects/autonomous-gimbal-2.jpg",
+    ],
+    description:
+      "Developed an autonomous camera gimbal capable of tracking a target and adjusting its orientation in real time. Integrated sensing, motor control, and embedded software.",
+    tags: "ESP32 · Embedded Systems · Computer Vision · Motor Control",
+  },
+  {
+    title: "Robotic Arm Teleoperation System",
+    images: [
+      "/projects/RobArm0.jpg",
+      "/projects/RobArm1.png",
+    ],
+    description:
+      "Developed a vision-based robotic arm control system that tracks human hand and arm movements in real time. Used MediaPipe for hand landmark detection and translated detected gestures and joint positions into robotic arm control commands.",
+    tags: "Python · MediaPipe · Computer Vision · Robotics",
+  },
+  {
+    title: "Snake",
+    description:
+      "An embedded Snake game built using an ATmega328P, featuring joystick controls, an LED matrix display, and real-time game logic.",
+    tags: "C++ · Embedded Systems · Arduino",
+    images: [
+      "/projects/Snake1.png",
+    ],
+    links: [
+      {
+        label: "Demo Video",
+        url: "https://youtu.be/iaPwcY_vdJc"
+      },
+    ],
+  },
+  {
+    title: "Chess",
+    images: [
+      "/projects/Chess1.png",
+      // "/projects/chess-2.jpg",
+    ],
+    description:
+      "Designed and implemented an object-oriented chess engine in C++. Developed class hierarchies for piece-specific behavior, board generation, move validation, and game rules. Wrote unit tests to validate piece behavior and ensure game correctness.",
+    tags: "C++ · Git · GoogleTest",
+  },
+];
 
-const VARIANTS_SECTION = {
-  hidden: { opacity: 0, y: 20, filter: 'blur(8px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)' },
-}
+// TODO: replace these placeholders with your real experience
 
-const TRANSITION_SECTION = {
-  duration: 0.3,
-}
+const experiences = [
+  {
+    role: "Research Intern",
+    org: "UCR Vision and Learning Group",
+    dates: "March 2026 – Present",
+    bullets: [
+      "Developing a text-to-video retrieval system that matches natural language queries with relevant video segments.",
+      "Evaluating retrieval performance using standard evaluation metrics.",
+    ],
+  },
+  {
+    role: "Project Lead",
+    org: "ACM, University of California, Riverside",
+    dates: "August 2026 – Present",
+    bullets: [
+      "Leading development of an ESP32-based surveillance camera with real-time object detection capabilities.",
+      "Coordinating embedded software development, hardware integration, and testing to improve detection performance and system reliability.",
+    ],
+  },
+    {
+      role: "Board Member",
+      org: "Association for Computing Machinery (ACM), UCR",
+      dates: "August 2026 – Present",
+      bullets: [
+        "Contribute to marketing and outreach initiatives to promote ACM programs, events, and student opportunities.",
+        "Support fundraising efforts through donor outreach, promotional campaigns, and university-wide giving initiatives.",
+        "Coordinate the planning and organization of student events, workshops, and networking opportunities.",
+      ],
+    }, 
+];
 
-type ProjectVideoProps = {
-  src: string
-}
 
-function ProjectVideo({ src }: ProjectVideoProps) {
+/* Photo slideshow inside a single project */
+function ProjectImages({ title, images }: { title: string; images: string[] }) {
+  const [i, setI] = useState(0);
+  const total = images.length;
+  const multiple = total > 1;
+
+  const prev = () => setI((n) => (n - 1 + total) % total);
+  const next = () => setI((n) => (n + 1) % total);
+
   return (
-    <MorphingDialog
-      transition={{
-        type: 'spring',
-        bounce: 0,
-        duration: 0.3,
-      }}
-    >
-      <MorphingDialogTrigger>
-        <video
-          src={src}
-          autoPlay
-          loop
-          muted
-          className="aspect-video w-full cursor-zoom-in rounded-xl"
-        />
-      </MorphingDialogTrigger>
-      <MorphingDialogContainer>
-        <MorphingDialogContent className="relative aspect-video rounded-2xl bg-zinc-50 p-1 ring-1 ring-zinc-200/50 ring-inset dark:bg-zinc-950 dark:ring-zinc-800/50">
-          <video
+    <div className="relative overflow-hidden bg-zinc-100">
+      <div
+        className="flex transition-transform duration-500 ease-out"
+        style={{ transform: `translateX(-${i * 100}%)` }}
+      >
+        {images.map((src, n) => (
+          <img
+            key={src}
             src={src}
-            autoPlay
-            loop
-            muted
-            className="aspect-video h-[50vh] w-full rounded-xl md:h-[70vh]"
+            alt={`${title} photo ${n + 1} of ${total}`}
+            className="h-[450px] w-full shrink-0 object-cover"
           />
-        </MorphingDialogContent>
-        <MorphingDialogClose
-          className="fixed top-6 right-6 h-fit w-fit rounded-full bg-white p-1"
-          variants={{
-            initial: { opacity: 0 },
-            animate: {
-              opacity: 1,
-              transition: { delay: 0.3, duration: 0.1 },
-            },
-            exit: { opacity: 0, transition: { duration: 0 } },
-          }}
-        >
-          <XIcon className="h-5 w-5 text-zinc-500" />
-        </MorphingDialogClose>
-      </MorphingDialogContainer>
-    </MorphingDialog>
-  )
+        ))}
+      </div>
+
+      {multiple && (
+        <>
+          <button
+            onClick={prev}
+            aria-label={`Previous ${title} photo`}
+            className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-white/90 text-lg transition hover:bg-white"
+          >
+            ←
+          </button>
+
+          <button
+            onClick={next}
+            aria-label={`Next ${title} photo`}
+            className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-white/90 text-lg transition hover:bg-white"
+          >
+            →
+          </button>
+
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+            {images.map((src, n) => (
+              <button
+                key={src}
+                onClick={() => setI(n)}
+                aria-label={`Show ${title} photo ${n + 1}`}
+                className={`h-1.5 w-1.5 rounded-full transition ${
+                  n === i ? "bg-white" : "bg-white/50 hover:bg-white/80"
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
 
-function MagneticSocialLink({
-  children,
-  link,
-}: {
-  children: React.ReactNode
-  link: string
-}) {
+/* Carousel that moves between projects */
+function ProjectsCarousel() {
+  const [index, setIndex] = useState(0);
+  const total = projects.length;
+
+  const prev = () => setIndex((i) => (i - 1 + total) % total);
+  const next = () => setIndex((i) => (i + 1) % total);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") next();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
-    <Magnetic springOptions={{ bounce: 0 }} intensity={0.3}>
-      <a
-        href={link}
-        className="group relative inline-flex shrink-0 items-center gap-[1px] rounded-full bg-zinc-100 px-2.5 py-1 text-sm text-black transition-colors duration-200 hover:bg-zinc-950 hover:text-zinc-50 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
-      >
-        {children}
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 15 15"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-3 w-3"
+    <div className="mt-12" role="region" aria-roledescription="carousel" aria-label="Projects">
+      <div className="overflow-hidden">
+        <div
+          className="flex transition-transform duration-500 ease-out"
+          style={{ transform: `translateX(-${index * 100}%)` }}
         >
-          <path
-            d="M3.64645 11.3536C3.45118 11.1583 3.45118 10.8417 3.64645 10.6465L10.2929 4L6 4C5.72386 4 5.5 3.77614 5.5 3.5C5.5 3.22386 5.72386 3 6 3L11.5 3C11.6326 3 11.7598 3.05268 11.8536 3.14645C11.9473 3.24022 12 3.36739 12 3.5L12 9.00001C12 9.27615 11.7761 9.50001 11.5 9.50001C11.2239 9.50001 11 9.27615 11 9.00001V4.70711L4.35355 11.3536C4.15829 11.5488 3.84171 11.5488 3.64645 11.3536Z"
-            fill="currentColor"
-            fillRule="evenodd"
-            clipRule="evenodd"
-          ></path>
-        </svg>
-      </a>
-    </Magnetic>
-  )
-}
+          {projects.map((project, i) => (
+            <div
+              key={project.title}
+              className="grid w-full shrink-0 grid-cols-1 gap-10 lg:grid-cols-2"
+              aria-hidden={i !== index}
+              role="group"
+              aria-label={`${i + 1} of ${total}`}
+            >
+              <ProjectImages title={project.title} images={project.images} />
 
-export default function Personal() {
-  return (
-    <motion.main
-      className="space-y-24"
-      variants={VARIANTS_CONTAINER}
-      initial="hidden"
-      animate="visible"
-    >
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <div className="flex-1">
-          <p className="text-zinc-600 dark:text-zinc-400">
-            Focused on creating intuitive and performant web experiences.
-            Bridging the gap between design and development.
-          </p>
-        </div>
-      </motion.section>
+              <div className="flex flex-col justify-center">
+                <h3 className="text-2xl font-medium">{project.title}</h3>
 
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <h3 className="mb-5 text-lg font-medium">Selected Projects</h3>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {PROJECTS.map((project) => (
-            <div key={project.name} className="space-y-2">
-              <div className="relative rounded-2xl bg-zinc-50/40 p-1 ring-1 ring-zinc-200/50 ring-inset dark:bg-zinc-950/40 dark:ring-zinc-800/50">
-                <ProjectVideo src={project.video} />
-              </div>
-              <div className="px-1">
-                <a
-                  className="font-base group relative inline-block font-[450] text-zinc-900 dark:text-zinc-50"
-                  href={project.link}
-                  target="_blank"
-                >
-                  {project.name}
-                  <span className="absolute bottom-0.5 left-0 block h-[1px] w-full max-w-0 bg-zinc-900 dark:bg-zinc-50 transition-all duration-200 group-hover:max-w-full"></span>
-                </a>
-                <p className="text-base text-zinc-600 dark:text-zinc-400">
+                <p className="mt-5 max-w-xl leading-7 text-zinc-600">
                   {project.description}
                 </p>
+
+                <p className="mt-5 text-sm text-zinc-400">{project.tags}</p>
+
+                {project.links && project.links.length > 0 && (
+                  <div className="mt-6 flex flex-wrap gap-5">
+                    {project.links.map((link) => (
+                      <a
+                        key={link.label}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm underline underline-offset-4 transition-colors hover:text-zinc-500"
+                      >
+                        {link.label} ↗
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           ))}
         </div>
-      </motion.section>
+      </div>
 
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <h3 className="mb-5 text-lg font-medium">Work Experience</h3>
-        <div className="flex flex-col space-y-2">
-          {WORK_EXPERIENCE.map((job) => (
-            <a
-              className="relative overflow-hidden rounded-2xl bg-zinc-300/30 p-[1px] dark:bg-zinc-600/30"
-              href={job.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              key={job.id}
-            >
-              <Spotlight
-                className="from-zinc-900 via-zinc-800 to-zinc-700 blur-2xl dark:from-zinc-100 dark:via-zinc-200 dark:to-zinc-50"
-                size={64}
-              />
-              <div className="relative h-full w-full rounded-[15px] bg-white p-4 dark:bg-zinc-950">
-                <div className="relative flex w-full flex-row justify-between">
-                  <div>
-                    <h4 className="font-normal dark:text-zinc-100">
-                      {job.title}
-                    </h4>
-                    <p className="text-zinc-500 dark:text-zinc-400">
-                      {job.company}
-                    </p>
-                  </div>
-                  <p className="text-zinc-600 dark:text-zinc-400">
-                    {job.start} - {job.end}
-                  </p>
+      <div className="mt-10 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          {projects.map((project, i) => (
+            <button
+              key={project.title}
+              onClick={() => setIndex(i)}
+              aria-label={`Go to ${project.title}`}
+              aria-current={i === index}
+              className={`h-1.5 transition-all duration-300 ${
+                i === index ? "w-8 bg-zinc-900" : "w-4 bg-zinc-300 hover:bg-zinc-400"
+              }`}
+            />
+          ))}
+        </div>
+
+        <div className="flex items-center gap-4">
+          <span className="text-sm tabular-nums text-zinc-400">
+            {index + 1} / {total}
+          </span>
+
+          <button
+            onClick={prev}
+            aria-label="Previous project"
+            className="flex h-10 w-10 items-center justify-center border border-zinc-200 text-lg transition-colors hover:border-zinc-900"
+          >
+            ←
+          </button>
+
+          <button
+            onClick={next}
+            aria-label="Next project"
+            className="flex h-10 w-10 items-center justify-center border border-zinc-200 text-lg transition-colors hover:border-zinc-900"
+          >
+            →
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Personal() {
+  return (
+    <main className="min-h-screen scroll-smooth bg-white text-zinc-900">
+      {/* Left Sidebar */}
+      <aside className="fixed left-0 top-0 z-50 flex h-screen w-64 flex-col justify-between border-r border-zinc-200 bg-white px-5 py-10">
+        <div>
+          <a href="#about" className="text-xl font-medium tracking-tight">
+            Navya Seth
+          </a>
+
+          <p className="mt-2 text-sm leading-5 text-zinc-500">
+            Robotics Engineering
+          </p>
+
+          <nav className="mt-12 flex flex-col gap-4 text-sm">
+            {[
+              ["About", "#about"],
+              ["Experience", "#experience"],
+              ["Projects", "#projects"],
+
+            ].map(([label, href]) => (
+              <a
+                key={href}
+                href={href}
+                className="text-zinc-500 transition-colors duration-300 hover:text-zinc-950"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex flex-col gap-3 text-sm">
+        <a
+          href="/resume.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-zinc-500 transition-colors duration-300 hover:text-zinc-950"
+        >
+          Resume ↗
+        </a>
+
+        <a
+          href="https://www.linkedin.com/in/navya-seth/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-zinc-500 transition-colors duration-300 hover:text-zinc-950"
+        >
+          LinkedIn ↗
+        </a>
+
+        <a
+          href="mailto:navya.seth.20@gmail.com"
+          className="text-zinc-500 transition-colors duration-300 hover:text-zinc-950"
+        >
+          Email ↗
+        </a>
+      </div>  
+      </aside>
+
+      {/* Main Content */}
+      <div className="ml-64">
+        {/* About */}
+        <section id="about" className="flex min-h-screen items-center px-16 py-19">
+          <div className="max-w-3xl">
+            <p className="text-sm text-zinc-400">Hello! I'm</p>
+
+            <h1 className="mt-4 text-6xl font-medium tracking-tight">Navya Seth</h1>
+
+            <p className="mt-8 max-w-2xl text-xl leading-9 text-zinc-600">
+              I'm a Robotics Engineering student interested in building
+              autonomous systems at the intersection of hardware and software.
+              Check out what I'm doing below!
+            </p>
+          </div>
+        </section>
+
+        {/* Experience */}
+        <section id="experience" className="px-16 py-24">
+          <h2 className="text-2xl font-medium">Experience</h2>
+
+          <div className="mt-12 max-w-3xl divide-y divide-zinc-200 border-y border-zinc-200">
+            {experiences.map((exp) => (
+              <div
+                key={exp.role + exp.org}
+                className="grid grid-cols-1 gap-4 py-8 md:grid-cols-[180px_1fr] md:gap-10"
+              >
+                <p className="text-sm text-zinc-400">{exp.dates}</p>
+
+                <div>
+                  <h3 className="text-lg font-medium">{exp.role}</h3>
+                  <p className="mt-1 text-zinc-500">{exp.org}</p>
+
+                  <ul className="mt-4 space-y-2 leading-7 text-zinc-600">
+                    {exp.bullets.map((b) => (
+                      <li key={b}>{b}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-            </a>
-          ))}
-        </div>
-      </motion.section>
-
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <h3 className="mb-3 text-lg font-medium">Blog</h3>
-        <div className="flex flex-col space-y-0">
-          <AnimatedBackground
-            enableHover
-            className="h-full w-full rounded-lg bg-zinc-100 dark:bg-zinc-900/80"
-            transition={{
-              type: 'spring',
-              bounce: 0,
-              duration: 0.2,
-            }}
-          >
-            {BLOG_POSTS.map((post) => (
-              <Link
-                key={post.uid}
-                className="-mx-3 rounded-xl px-3 py-3"
-                href={post.link}
-                data-id={post.uid}
-              >
-                <div className="flex flex-col space-y-1">
-                  <h4 className="font-normal dark:text-zinc-100">
-                    {post.title}
-                  </h4>
-                  <p className="text-zinc-500 dark:text-zinc-400">
-                    {post.description}
-                  </p>
-                </div>
-              </Link>
             ))}
-          </AnimatedBackground>
-        </div>
-      </motion.section>
+          </div>
+        </section>
 
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <h3 className="mb-5 text-lg font-medium">Connect</h3>
-        <p className="mb-5 text-zinc-600 dark:text-zinc-400">
-          Feel free to contact me at{' '}
-          <a className="underline dark:text-zinc-300" href={`mailto:${EMAIL}`}>
-            {EMAIL}
-          </a>
-        </p>
-        <div className="flex items-center justify-start space-x-3">
-          {SOCIAL_LINKS.map((link) => (
-            <MagneticSocialLink key={link.label} link={link.link}>
-              {link.label}
-            </MagneticSocialLink>
-          ))}
-        </div>
-      </motion.section>
-    </motion.main>
-  )
+        {/* Projects */}
+        <section id="projects" className="min-h-screen px-16 py-24">
+          <h2 className="text-2xl font-medium">Projects</h2>
+          <ProjectsCarousel />
+        </section>
+      </div>
+    </main>
+  );
 }
