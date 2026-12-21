@@ -351,7 +351,7 @@ export default function Personal() {
             <h1 className="mt-4 text-6xl font-medium tracking-tight">Navya Seth</h1>
 
             <p className="mt-8 max-w-2xl text-xl leading-9 text-zinc-600">
-              I'm a Robotics Engineering student interested in building
+              I'm a Robotics engineer interested in building
               autonomous systems at the intersection of hardware and software.
               Check out what I'm doing below!
             </p>
