@@ -37,7 +37,9 @@ const projects: Project[] = [
   {
     title: "Autonomous Gimbal",
     images: [
-      "/projects/Gimbal.jpg",
+      "/projects/Gimbal.png",
+      "/projects/Gimbal2.png",
+    ],
       // "/projects/autonomous-gimbal-2.jpg",
     ],
     description:
