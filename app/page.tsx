@@ -21,7 +21,7 @@ const projects: Project[] = [
       // "/projects/marine-energy-2.jpg",
     ],
     description:
-      "Developed an engineering system focused on marine energy generation. Worked on electrical component and PCB design.",
+      "Competed in the U.S. Department of Energy's Marine Energy Collegiate Competition (MECC). Worked on component selection and PCB design for a marine energy generator.",
     tags: "Electrical Engineering · Embedded Systems", //using altium lt spice
   },
   {
@@ -41,7 +41,8 @@ const projects: Project[] = [
       // "/projects/autonomous-gimbal-2.jpg",
     ],
     description:
-      "Developed an autonomous camera gimbal capable of tracking a target and adjusting its orientation in real time. Integrated sensing, motor control, and embedded software.",
+      "Led a team in developing an autonomous camera gimbal that tracks a target and adjusts its orientation in real time. The system integrates sensing, motor control, and embedded software.",
+
     tags: "ESP32 · Embedded Systems · Computer Vision · Motor Control",
   },
   {
